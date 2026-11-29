@@ -49,3 +49,7 @@ but every submission must meet the same bar as human-authored code:
 
 We welcome AI-assisted contributions in this spirit. What we don't accept
 is unreviewed, low-effort, or "drive-by" AI-generated PRs.
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
