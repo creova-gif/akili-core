@@ -2,6 +2,7 @@
 name = "akili-ai"
 version = "0.1.0"
 description = "AKILI — Autonomous AI OS for the CREOVA ecosystem"
+license = { text = "Proprietary" }
 authors = ["Justin Mafie <justin@creova.one>"]
 requires-python = ">=3.11"
 dependencies = [
