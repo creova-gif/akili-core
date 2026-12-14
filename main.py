@@ -457,11 +457,16 @@ class AkiliCore:
             if text_lower.startswith(pfx):
                 return await self.intel.handle(f"Supply chain status check with FX impact: {text[len(pfx):].strip()}")
 
-        # ── Phase 3: PULSE approval flow (POST / EDIT / SKIP) ─
-        if self.scheduler and text.upper().startswith(("POST ", "EDIT ", "SKIP ")):
-            result = await self.scheduler.handle_approval(text)
-            if result:
-                return result
+        # ── Phase 3: approval flows (POST / SEND / EDIT / SKIP) ─
+        if text.upper().startswith(("POST ", "SEND ", "EDIT ", "SKIP ")):
+            if self.responder:
+                result = await self.responder.handle_approval(text)
+                if result:
+                    return result
+            if self.scheduler:
+                result = await self.scheduler.handle_approval(text)
+                if result:
+                    return result
 
         # ── Phase 3: Pending posts list ───────────────────────
         if "pending" in text_lower and "post" in text_lower:

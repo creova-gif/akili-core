@@ -48,6 +48,7 @@ class ReachAutoResponder:
         self.gmail  = gmail_client
         self.client = get_client(ANTHROPIC_KEY, "REACH")
         self.replied = set()
+        self.pending = {}
         log.info("REACH AutoResponder initialized")
 
     def _gmail_ready(self) -> bool:
@@ -117,16 +118,16 @@ class ReachAutoResponder:
         # instead of zero visibility. This is the audit trail Justin actually sees.
         if auto_replied and self.app and JUSTIN_CHAT_ID:
             inbox = "Personal" if account == "personal" else "CREOVA Business"
-            lines = [f"📨 <b>REACH — Auto-Replied ({inbox})</b>", "━━━━━━━━━━━━━━━━━━━━"]
+            lines = [f"📨 <b>REACH — Drafts awaiting approval ({inbox})</b>", "━━━━━━━━━━━━━━━━━━━━"]
             for r in auto_replied:
                 sender  = html.escape(r['sender'][:35])
                 preview = html.escape(r['reply_preview'])
                 lines.append(
-                    f"▸ <code>{r['action_id']}</code> {sender} "
+                    f"▸ <code>{r['approval_id']}</code> {sender} "
                     f"[{r['classification']}]\n   \"{preview}...\""
                 )
             lines.append("━━━━━━━━━━━━━━━━━━━━")
-            lines.append("Wrong tone on any of these? Reply: <code>outcome [id] bad_reply=1</code>")
+            lines.append("Nothing sends until you approve: <code>SEND [id]</code> · <code>SKIP [id]</code>")
             try:
                 await self.app.bot.send_message(
                     chat_id=JUSTIN_CHAT_ID, text="\n".join(lines), parse_mode="HTML"
@@ -173,10 +174,10 @@ class ReachAutoResponder:
         await self.app.bot.send_message(chat_id=JUSTIN_CHAT_ID, text=msg, parse_mode="HTML")
 
     async def _auto_reply(self, email: dict, classification: str, account: str) -> dict | None:
-        """Sends the auto-reply and logs it as a sensed action. Returns a dict
-        with sender/classification/action_id/reply_preview for the caller to
-        surface to Justin — this is the audit trail for the one path in AKILI
-        that sends real outbound communication with no human in the loop."""
+        """Drafts the auto-reply and queues it for Justin's approval.
+        Nothing reaches the wire from here — _send_approved is the only send
+        path, and it only runs after a SEND/EDIT token. Returns a dict with
+        sender/classification/approval_id/reply_preview for the digest."""
         sender  = email.get("from", "")
         subject = email.get("subject", "")
         body    = email.get("body", email.get("snippet", ""))[:400]
@@ -203,25 +204,105 @@ Write ONLY the email body, under 120 words. Sign as: Justin | CREOVA · creova.o
             )
             reply_body = response.content[0].text.strip()
 
-            if hasattr(self.gmail, 'send_email'):
-                await self.gmail.send_email(
-                    to=sender,
-                    subject=f"Re: {subject}",
-                    body=reply_body,
-                    account=account,
-                    reply_to_id=msg_id,
-                )
-                action_id = await outcome_tracker.log_action(
-                    "REACH", "auto_reply_email",
-                    summary=f"Replied to {sender[:50]} ({classification})",
-                    metadata={"account": account, "sender": sender, "subject": subject,
-                              "classification": classification, "reply_body": reply_body},
-                )
-                log.info(f"[REACH] Auto-replied to {sender[:40]} ({classification}) — action {action_id}")
-                return {"sender": sender, "classification": classification,
-                        "action_id": action_id, "reply_preview": reply_body[:100]}
+            approval_id = f"reach_{(msg_id or str(len(self.pending) + 1))[:10]}"
+            self.pending[approval_id] = {
+                "sender": sender, "subject": subject, "account": account,
+                "msg_id": msg_id, "classification": classification,
+                "reply_body": reply_body,
+            }
+            log.info(f"[REACH] Draft queued for approval: {approval_id} → {sender[:40]}")
+            await self._request_approval(approval_id, email, reply_body, account)
+            return {"sender": sender, "classification": classification,
+                    "approval_id": approval_id, "reply_preview": reply_body[:100]}
         except Exception as e:
             log.error(f"[REACH] Auto-reply error: {e}")
+        return None
+
+    async def _request_approval(self, approval_id: str, email: dict, reply_body: str, account: str):
+        """Send Justin the draft on Telegram with SEND / EDIT / SKIP controls —
+        same approval grammar as PULSE scheduled posts."""
+        if not (self.app and JUSTIN_CHAT_ID):
+            return
+        inbox = "Personal" if account == "personal" else "CREOVA Business"
+        msg = (
+            f"📨 <b>REACH — Reply draft needs approval</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"📥 <b>Inbox:</b> {inbox}\n"
+            f"👤 <b>From:</b> <code>{html.escape(email.get('from', '')[:60])}</code>\n"
+            f"📌 <b>Subject:</b> {html.escape(email.get('subject', 'No subject')[:80])}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"<i>{html.escape(reply_body[:900])}</i>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"▸ ✅ <code>SEND {approval_id}</code>\n"
+            f"▸ ✏️ <code>EDIT {approval_id} [your text]</code>\n"
+            f"▸ ❌ <code>SKIP {approval_id}</code>"
+        )
+        try:
+            await self.app.bot.send_message(chat_id=JUSTIN_CHAT_ID, text=msg, parse_mode="HTML")
+        except Exception as e:
+            log.error(f"[REACH] Approval request failed for {approval_id}: {e}")
+
+    async def _send_approved(self, item: dict) -> str | None:
+        """Dispatch an approved reply via Gmail and log it as a sensed action.
+        This is the ONLY path that sends outbound mail — nothing reaches the
+        wire without Justin's SEND/EDIT token first."""
+        if not self.gmail or not hasattr(self.gmail, 'send_email'):
+            log.warning("[REACH] Approved reply cannot send — Gmail client unavailable")
+            return None
+        await self.gmail.send_email(
+            to=item["sender"],
+            subject=f"Re: {item['subject']}",
+            body=item["reply_body"],
+            account=item["account"],
+            reply_to_id=item["msg_id"],
+        )
+        action_id = await outcome_tracker.log_action(
+            "REACH", "approved_reply_email",
+            summary=f"Replied to {item['sender'][:50]} ({item['classification']})",
+            metadata={"account": item["account"], "sender": item["sender"],
+                      "subject": item["subject"], "classification": item["classification"],
+                      "reply_body": item["reply_body"]},
+        )
+        log.info(f"[REACH] Sent approved reply to {item['sender'][:40]} — action {action_id}")
+        return action_id
+
+    async def handle_approval(self, text: str) -> str | None:
+        """SEND / EDIT / SKIP a pending reply draft, mirroring
+        PulseScheduler.handle_approval. Returns None when the token isn't ours
+        so the caller can fall through to other approval handlers."""
+        text = text.strip()
+        upper = text.upper()
+
+        if upper.startswith("SEND "):
+            approval_id = text.split(" ", 1)[1].strip()
+            item = self.pending.pop(approval_id, None)
+            if not item:
+                return f"⚠️ No pending reply: {approval_id}"
+            action_id = await self._send_approved(item)
+            if not action_id:
+                return f"⚠️ Failed to send reply to {item['sender']} — see logs."
+            return f"✅ Sent reply to {item['sender']} — tracking as {action_id}"
+
+        if upper.startswith("EDIT "):
+            parts = text.split(" ", 2)
+            if len(parts) >= 3:
+                approval_id, new_body = parts[1], parts[2]
+                if approval_id in self.pending:
+                    self.pending[approval_id]["reply_body"] = new_body
+                    item = self.pending.pop(approval_id)
+                    action_id = await self._send_approved(item)
+                    if not action_id:
+                        return f"⚠️ Failed to send reply to {item['sender']} — see logs."
+                    return f"✏️ Edited + sent reply to {item['sender']} — tracking as {action_id}"
+            return None
+
+        if upper.startswith("SKIP "):
+            approval_id = text.split(" ", 1)[1].strip()
+            if approval_id in self.pending:
+                self.pending.pop(approval_id)
+                return f"⏭ Skipped reply: {approval_id}"
+            return None
+
         return None
 
     async def draft_reply(self, context: str) -> str:
