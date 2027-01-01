@@ -270,10 +270,9 @@ async def handle_index(request: web.Request) -> web.Response:
 
 async def handle_tiktok_verification(request: web.Request) -> web.Response:
     """TikTok domain verification file — token read live from env var, no redeploy needed."""
-    token = os.environ.get(
-        "TIKTOK_VERIFY_TOKEN",
-        "ZOEgJ9JW9DI1DsSJngcQTHQLHJcMe7Ob"
-    )
+    token = os.environ.get("TIKTOK_VERIFY_TOKEN", "")
+    if not token:
+        return web.Response(text="TIKTOK_VERIFY_TOKEN not configured", status=404)
     return web.Response(
         text=f"tiktok-developers-site-verification={token}",
         content_type="text/plain",

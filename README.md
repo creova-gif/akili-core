@@ -25,7 +25,7 @@ Akili Core is a modular multi-agent system: a set of independent Python agents, 
 - **API layer** (`api/`) — request handling shared across agents
 - **Config layer** (`config/`) — all personal data (accounts, handles, products, knowledge base, services) lives in `accounts.json`, `knowledge.json`, `services.json` — git-ignored, with `*.example.json` templates committed
 - **Integrations** (`integrations/`) — one module per platform (Instagram, Twitter/X, LinkedIn, Snapchat, Facebook, TikTok, Gmail, GitHub, voice)
-- **Dashboard** (`dashboard.py`) — web UI rendered entirely from config
+- **Dashboard** (`dashboard.py` + `web/`) — branded Command Center static app; `dashboard.py` is the data layer (`/api/status`). The command bar posts to `/api/command`, which is routed through the live agent core when running, and is gated by `AKILI_API_SECRET`
 - **Dispatcher pattern** — agents are invoked through a common interface rather than each managing their own scheduling/auth independently
 
 This structure is the actual reusable/interesting part of this repo — a clean pattern for running multiple small automated agents against a shared credential and scheduling layer, if you're building something similar.
