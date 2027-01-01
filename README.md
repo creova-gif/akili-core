@@ -6,6 +6,7 @@
 
 **A multi-agent automation platform — modular agents for monitoring, outreach, and operational tasks, coordinated through a central dispatcher.**
 
+[![ci](https://github.com/creova-gif/akili-core/actions/workflows/ci.yml/badge.svg)](https://github.com/creova-gif/akili-core/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-active_development-yellow)]()
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

@@ -5,8 +5,8 @@ Thanks for contributing. This doc covers what you need to get set up and how to 
 ## Getting Started
 
 ```bash
-git clone https://github.com/creova-gif/Akili-Core.git
-cd Akili-Core
+git clone https://github.com/creova-gif/akili-core.git
+cd akili-core
 pip install -r requirements.txt --break-system-packages
 cp .env.example .env
 # fill in your own API keys/credentials in .env — this file is git-ignored, never commit it
