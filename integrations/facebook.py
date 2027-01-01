@@ -28,7 +28,7 @@ class FacebookClient:
         if not acc:
             raise ValueError(f"Unknown FB account: {key}. Valid: {list(self.accounts.keys())}")
         if not acc["page_id"] or not acc["token"]:
-            raise ValueError(f"Missing credentials for {acc['label']} — add to Replit Secrets")
+            raise ValueError(f"Missing credentials for {acc['label']} — add to your environment")
         return acc
 
     async def post_text(self, account_key: str, message: str) -> dict:

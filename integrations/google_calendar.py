@@ -26,7 +26,7 @@ TOKEN_PATH = "config/calendar_token.json"
 _pending: dict = {}
 
 def _redirect_uri() -> str:
-    domain = os.environ.get("REPLIT_DEV_DOMAIN", "localhost:8080")
+    domain = os.environ.get("AKILI_DEV_DOMAIN", "localhost:8080")
     return f"https://{domain}/calendar/callback"
 
 async def _load_creds() -> dict | None:

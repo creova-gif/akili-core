@@ -260,7 +260,7 @@ Return ONLY the DALL-E prompt (under 200 words).
             f"{DIVIDER}\n"
             f"<b>DALL-E 3 prompt ready:</b>\n<i>{dalle_prompt}</i>\n\n"
             f"{DIVIDER}\n"
-            f"<i>Add OPENAI_API_KEY to Replit Secrets to auto-generate.</i>\n"
+            f"<i>Add OPENAI_API_KEY to your environment to auto-generate.</i>\n"
             f"<i>Or paste this prompt at: chat.openai.com</i>"
         )
 

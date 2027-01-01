@@ -11,7 +11,7 @@ import logging
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# Load secrets from a local .env (git-ignored). On Replit, the Secrets tab
+# Load secrets from a local .env (git-ignored).
 # also populates the environment, so this is a no-op there.
 try:
     from dotenv import load_dotenv
@@ -728,7 +728,7 @@ async def handle_music_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not ffmpeg_available():
         await update.message.reply_text(
             "🎵 <b>AMPLIFY</b> — got the track, but <b>ffmpeg isn't installed</b>, so I can't render the visualizer here.\n"
-            "▸ On Replit: add <code>ffmpeg</code> to replit.nix, or run locally.\n"
+            "▸ Install <code>ffmpeg</code> and set FFMPEG_BIN if it is not on PATH.\n"
             "▸ Meanwhile I can still build the campaign: <code>/campaign &lt;song name&gt;</code>",
             parse_mode="HTML"
         )
@@ -848,7 +848,7 @@ async def main():
     missing = _check_secrets()
     if missing:
         log.error(f"Missing required secrets: {', '.join(missing)}")
-        log.error("Please add these in the Secrets tab (lock icon) in Replit.")
+        log.error("Please add these to your .env file or environment.")
         log.error("Keys needed: TELEGRAM_TOKEN, ANTHROPIC_API_KEY, AKILI_OWNER_CHAT_ID")
         return
 

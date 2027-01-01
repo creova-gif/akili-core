@@ -71,7 +71,7 @@ class InstagramClient:
         if not acc:
             raise ValueError(f"Unknown Instagram account: '{key}'. Valid: {list(self.accounts.keys())}")
         if not acc["ig_user_id"] or not acc["token"]:
-            raise ValueError(f"Missing credentials for {acc['handle']} — add to Replit Secrets")
+            raise ValueError(f"Missing credentials for {acc['handle']} — add to your environment")
         return acc
 
     async def post_photo(self, account_key: str, image_url: str, caption: str) -> dict:

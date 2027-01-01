@@ -218,7 +218,7 @@ class TelegramFormatter:
             f"<b>Auto-recovery:</b> {d.get('recovery', 'Logging and retrying in 30 min')}\n"
             f"<b>Do you need to act?</b> {d.get('owner_action', 'No — monitoring')}\n"
             f"{DIVIDER}\n"
-            f"<i>Logged at {datetime.now().strftime('%H:%M')} · Full log in Replit console</i>"
+            f"<i>Logged at {datetime.now().strftime('%H:%M')} · Full log on host</i>"
         )
 
     # ── Milestone ─────────────────────────────────────────────

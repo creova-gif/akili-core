@@ -37,7 +37,7 @@ _pending: dict = {}
 
 
 def _redirect_uri() -> str:
-    domain = os.environ.get("REPLIT_DEV_DOMAIN", "localhost:8080")
+    domain = os.environ.get("AKILI_DEV_DOMAIN", "localhost:8080")
     return f"https://{domain}/gmail/callback"
 
 
@@ -166,7 +166,7 @@ async def handle_gmail_callback(request: web.Request) -> web.Response:
             f"📧 GMAIL CONNECTED — {account.upper()}\n\n"
             f"✅ Account: {email}\n"
             f"Token saved to: {token_path}\n\n"
-            f"Add to Replit Secrets:\n"
+            f"Add to your environment:\n"
             f"GMAIL_{account.upper()}_ADDRESS = {email}\n\n"
             f"Then restart AKILI — Gmail is live."
         )
@@ -201,13 +201,13 @@ def _success_page(account: str, email: str, token_path: str) -> web.Response:
   <p>Token saved to: <code>{token_path}</code></p>
   <p>Details sent to your Telegram.</p>
   <br>
-  <p class="warn">⚠️ One more step — add this to Replit Secrets:</p>
+  <p class="warn">⚠️ One more step — add this to your environment:</p>
   <p>Key: <code>{secret_key}</code></p>
   <p>Value: <code>{email}</code></p>
   <br>
-  <p class="step">1. Open Replit Secrets (lock icon on sidebar)</p>
+  <p class="step">1. Open your .env file or secrets store</p>
   <p class="step">2. Add {secret_key} = {email}</p>
-  <p class="step">3. Restart AKILI workflow</p>
+  <p class="step">3. Restart AKILI</p>
   <p class="step">4. Gmail read/send is now live for AKILI</p>
   <br>
   <p>Connect business email:
