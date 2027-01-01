@@ -839,7 +839,7 @@ async def sandbox_handler(request):
 
 async def _run_web_server():
     """Runs the aiohttp web server (OAuth + status page) on port 8080."""
-    web_app = create_web_app()
+    web_app = create_web_app(akili)
     web_app.router.add_get('/consulting', consulting_handler)
     web_app.router.add_post('/consulting/submit', consulting_submit_handler)
     web_app.router.add_get('/sandbox', sandbox_handler)

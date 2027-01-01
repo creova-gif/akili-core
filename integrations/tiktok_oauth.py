@@ -331,7 +331,7 @@ platform's own terms of service and privacy policies.</p>
                     inner.replace("@@CONTACT_EMAIL@@", _contact_email()))
 
 
-def create_web_app() -> web.Application:
+def create_web_app(core=None) -> web.Application:
     from integrations.gmail_oauth      import handle_gmail_auth, handle_gmail_callback
     from integrations.instagram_oauth  import (handle_instagram_auth, handle_instagram_callback,
                                                handle_data_deletion, handle_deletion_status)
@@ -339,6 +339,7 @@ def create_web_app() -> web.Application:
     from api.handlers  import (handle_api_root, handle_api_health, handle_api_command,
                                handle_api_platforms, handle_api_feed)
     app = web.Application()
+    app["akili_core"] = core
     app.router.add_get("/tiktok-developers-site-verification.txt",  handle_tiktok_verification)
     app.router.add_get("/tiktok-developers-site-verification.txt/", handle_tiktok_verification)
     app.router.add_get("/",                    handle_dashboard)

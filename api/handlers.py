@@ -5,9 +5,11 @@
 # ============================================================
 
 import hmac
+import html
 import json
 import logging
 import os
+import re
 from datetime import datetime
 from aiohttp import web
 from anthropic import AsyncAnthropic
@@ -20,7 +22,7 @@ API_SECRET    = os.environ.get("AKILI_API_SECRET", "").strip()
 ANTHROPIC_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 
 AGENT_ROUTES = {
-    "SHIELD":  ["security", "github", "repo", "uptime", "breach", "protect", "scan"],
+    "SHIELD":  ["security", "github", "repo", "uptime", "breach", "protect", "scan", "health"],
     "PULSE":   ["post", "instagram", "twitter", "linkedin", "tiktok", "snap", "social", "schedule", "calendar", "content"],
     "REACH":   ["email", "whatsapp", "sms", "dm", "reply", "message", "repost", "repurpose", "draft"],
     "INTEL":   ["research", "lead", "vc", "investor", "competitor", "market", "brief", "intel", "search"],
@@ -84,10 +86,25 @@ async def handle_api_command(request: web.Request) -> web.Response:
     if not command:
         return web.json_response({"error": "Empty command"}, status=400)
 
-    agent  = _route_command(command)
-    system = AGENT_SYSTEMS.get(agent, AGENT_SYSTEMS["AKILI"])
-
+    agent = _route_command(command)
     log.info(f"[API] Command → {agent}: {command[:60]}")
+
+    core = request.app.get("akili_core")
+    if core is not None:
+        try:
+            result = await core.route_command(command, os.environ.get("AKILI_OWNER_CHAT_ID", ""))
+            result = html.unescape(re.sub(r"<[^>]+>", "", str(result or "Done."))).strip()
+            return web.json_response({
+                "agent":     agent,
+                "command":   command,
+                "response":  result,
+                "timestamp": datetime.now().isoformat(),
+            })
+        except Exception as e:
+            log.error(f"[API] Command error (core): {e}")
+            return web.json_response({"error": str(e)}, status=500)
+
+    system = AGENT_SYSTEMS.get(agent, AGENT_SYSTEMS["AKILI"])
 
     try:
         client = AsyncAnthropic(api_key=ANTHROPIC_KEY)
