@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AKILI — personal multi-agent AI automation system (Telegram bot + Claude-powered agents)"
 authors = ["Akili Core contributors"]
 license = {text = "MIT"}
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 dependencies = [
     "anthropic>=0.40.0",
     "python-telegram-bot>=21.0",

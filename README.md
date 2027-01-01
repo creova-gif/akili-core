@@ -58,7 +58,7 @@ This repo went through a security hardening pass:
 ## Getting Started (Local Dev)
 
 ### Prerequisites
-- Python 3.10+
+- Python 3.11.5+
 - Your own API keys (Anthropic, Telegram Bot token, any other integration you enable) — **never commit these**
 
 ### Installation
