@@ -184,7 +184,9 @@ class ShieldAgent:
             import glob
             import aiofiles
             for filepath in glob.glob("**/*.py", recursive=True):
-                if "attached_assets" in filepath or "__pycache__" in filepath:
+                parts = filepath.split(os.sep)
+                if (filepath.endswith(os.sep + os.path.basename(__file__))
+                        or any(p.startswith(".") or p in ("__pycache__", "attached_assets", "node_modules") for p in parts)):
                     continue
                 try:
                     async with aiofiles.open(filepath, "r", encoding="utf-8") as f:
