@@ -20,8 +20,10 @@ google-auth-oauthlib>=1.1.0
 # Phase 5 — SHIELD system health
 psutil>=5.9.0
 
+# Utilities
+aiofiles>=23.2.0
+beautifulsoup4>=4.12.0
+httpx>=0.25.0
+
 # Phase 5 — PULSE image generation (optional — add OPENAI_API_KEY to unlock)
 openai>=1.0.0
-
-# Utilities
-httpx>=0.25.0
