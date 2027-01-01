@@ -19,6 +19,7 @@ import urllib.parse
 import aiohttp
 import aiofiles
 from aiohttp import web
+from integrations.webstyle import page
 
 log = logging.getLogger("PULSE.InstagramOAuth")
 
@@ -59,20 +60,16 @@ async def handle_data_deletion(request: web.Request) -> web.Response:
     log.info(f"[Instagram] Data deletion request ({request.method}) — code: {confirmation_code}")
 
     if request.method == "GET":
-        html = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>AKILI — Data Deletion</title>
-<style>body{{font-family:monospace;background:#080A0F;color:#F0EDE8;
-display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-.box{{background:#0D1018;border:1px solid #333;border-radius:16px;padding:32px;max-width:520px;text-align:center;}}
-h1{{color:#22C55E;font-size:18px;}} p{{color:#6B7280;font-size:13px;line-height:1.6;}}
-</style></head>
-<body><div class="box">
-<h1>✅ Data Deletion Endpoint Active</h1>
-<p>This endpoint handles Meta/Facebook user data deletion requests for AKILI.<br><br>
-AKILI does not store personal Facebook or Instagram user data.<br>
-All tokens are used solely for authorized API calls on behalf of the account owner.</p>
-</div></body></html>"""
-        return web.Response(text=html, content_type="text/html")
+        return page(
+            "Data Deletion",
+            """
+  <h1 class="pg-title pg-title--ok">Deletion endpoint active</h1>
+  <p class="pg-text">This endpoint handles Meta / Facebook user data deletion
+     requests for AKILI.</p>
+  <p class="pg-text">AKILI does not store personal Facebook or Instagram user data.
+     All tokens are used solely for authorized API calls on behalf of the account owner.</p>""",
+            center=True,
+        )
 
     # POST — actual deletion callback from Meta
     return web.json_response({
@@ -84,30 +81,32 @@ All tokens are used solely for authorized API calls on behalf of the account own
 async def handle_deletion_status(request: web.Request) -> web.Response:
     """Status page Meta checks after data deletion confirmation."""
     code = request.rel_url.query.get("code", "unknown")
-    html = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>AKILI — Data Deletion</title>
-<style>body{{font-family:monospace;background:#080A0F;color:#F0EDE8;
-display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-.box{{background:#0D1018;border:1px solid #333;border-radius:16px;padding:32px;max-width:480px;text-align:center;}}
-h1{{color:#22C55E;}} p{{color:#6B7280;font-size:13px;}}
-</style></head>
-<body><div class="box">
-<h1>✅ Data Deletion Confirmed</h1>
-<p>Confirmation code: <strong style="color:#E8C547">{code}</strong></p>
-<p>AKILI does not store personal Facebook or Instagram user data.<br>
-All tokens are used solely for authorized API calls on behalf of the account owner.</p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html")
+    return page(
+        "Data Deletion",
+        f"""
+  <h1 class="pg-title pg-title--ok">Deletion confirmed</h1>
+  <span class="pg-label">Confirmation code</span>
+  <code class="pg-code">{code}</code>
+  <p class="pg-text" style="margin-top:16px">AKILI does not store personal Facebook or
+     Instagram user data. All tokens are used solely for authorized API calls on
+     behalf of the account owner.</p>""",
+        center=True,
+    )
 
 
 async def handle_instagram_auth(request: web.Request) -> web.Response:
     """Step 1 — Redirect to Meta/Facebook OAuth."""
     app_id = _app_id()
     if not app_id:
-        return web.Response(
-            text="❌ INSTAGRAM_APP_ID not set.\n\n"
-                 "Go to developers.facebook.com → create app → copy App ID → add to your environment.",
-            status=400,
+        return page(
+            "Instagram Auth",
+            """
+  <h1 class="pg-title pg-title--fail">Not configured</h1>
+  <span class="pg-label">Missing</span>
+  <code class="pg-code">INSTAGRAM_APP_ID</code>
+  <p class="pg-text" style="margin-top:16px">Create an app at developers.facebook.com,
+     copy the App ID into your environment, then reload this page.</p>""",
+            status=400, center=True,
         )
 
     state = secrets_mod.token_urlsafe(16)
@@ -278,87 +277,48 @@ def _success_page(fb_name: str, accounts: list, long_token: str) -> web.Response
     for acc in accounts:
         uname = acc['username'].lstrip('@').upper().replace('.','_').replace('-','_')
         rows += f"""
-        <div class="acc-row">
-          <div class="acc-handle">{acc['username']}</div>
-          <div class="acc-info">{acc['followers']} followers · {acc['posts']} posts · Page: {acc['page_name']}</div>
-          <div class="acc-secrets">
-            <code>IG_USER_ID_{uname} = {acc['ig_id']}</code>
-            <code>IG_TOKEN_{uname} = {acc['page_token']}</code>
-          </div>
+        <div class="pg-card">
+          <div class="pg-card-title">@{acc['username']}</div>
+          <div class="pg-card-sub">{acc['followers']} followers · {acc['posts']} posts · Page: {acc['page_name']}</div>
+          <code class="pg-code">IG_USER_ID_{uname} = {acc['ig_id']}</code>
+          <code class="pg-code">IG_TOKEN_{uname} = {acc['page_token']}</code>
         </div>"""
 
     no_accounts_msg = ""
     if not accounts:
         no_accounts_msg = """
-        <div style="background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.3);
-                    border-radius:10px;padding:16px;margin-top:16px;color:#F97316;font-size:13px;">
-          ⚠️ No Instagram Business accounts found connected to your Facebook Pages.<br><br>
-          Make sure each Instagram account is:<br>
-          1. Set to <strong>Business</strong> or <strong>Creator</strong> account type<br>
-          2. Connected to a Facebook Page (Instagram Settings → Link Page)<br>
-          Then run this flow again.
+        <div class="pg-note">
+          No Instagram Business accounts found connected to your Facebook Pages.
+          Each account must be Business or Creator type and linked to a Facebook
+          Page (Instagram Settings → Link Page). Then run this flow again.
         </div>"""
 
-    html = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>AKILI — Instagram Connected</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<style>
-  body{{font-family:'Syne',sans-serif;background:#080A0F;color:#F0EDE8;display:flex;
-       align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-  .box{{background:#0D1018;border:1px solid rgba(255,255,255,0.1);border-radius:20px;
-        padding:36px;max-width:680px;width:90%;}}
-  h1{{color:#22C55E;font-size:22px;margin-bottom:6px}}
-  .sub{{color:#6B7280;font-size:13px;margin-bottom:24px;font-family:'JetBrains Mono',monospace}}
-  .acc-row{{background:#131720;border:1px solid rgba(255,255,255,0.07);border-radius:12px;
-            padding:16px;margin-bottom:12px;}}
-  .acc-handle{{font-size:16px;font-weight:800;color:#4ECDC4;margin-bottom:4px}}
-  .acc-info{{font-size:12px;color:#6B7280;margin-bottom:10px;font-family:'JetBrains Mono',monospace}}
-  .acc-secrets code{{display:block;background:#080A0F;padding:8px 12px;border-radius:6px;
-                    font-family:'JetBrains Mono',monospace;font-size:11px;
-                    color:#E8C547;margin-bottom:4px;word-break:break-all}}
-  .warn{{background:rgba(232,197,71,0.08);border:1px solid rgba(232,197,71,0.2);
-         border-radius:10px;padding:14px;margin-top:20px;font-size:12px;color:#E8C547;
-         font-family:'JetBrains Mono',monospace;}}
-  .note{{color:#6B7280;font-size:12px;margin-top:16px;font-family:'JetBrains Mono',monospace;line-height:1.6}}
-</style>
-</head>
-<body>
-<div class="box">
-  <h1>✅ Meta / Instagram Connected</h1>
-  <div class="sub">Authorized as: {fb_name} · {len(accounts)} IG account(s) found</div>
+    return page(
+        "Instagram Connected",
+        f"""
+  <h1 class="pg-title pg-title--ok">Meta / Instagram connected</h1>
+  <p class="pg-sub">authorized as {fb_name} · {len(accounts)} IG account(s) found</p>
   {rows}
   {no_accounts_msg}
-  <div class="warn">
-    ⚠️ Copy each IG_USER_ID_* and IG_TOKEN_* to your environment<br>
+  <div class="pg-note">
+    Copy each IG_USER_ID_* and IG_TOKEN_* to your environment.
     Full details sent to your Telegram.
   </div>
-  <div class="note">
+  <p class="pg-text" style="margin-top:16px">
     Tokens are long-lived (60 days). After 60 days, visit /instagram/auth again.<br>
     Instagram → AKILI: post photos, reels, stories on configured accounts.
-  </div>
-</div>
-</body>
-</html>"""
-    return web.Response(text=html, content_type="text/html")
+  </p>""",
+        wide=True,
+    )
 
 
 def _error_page(msg: str) -> web.Response:
-    html = f"""<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>AKILI — Instagram Error</title>
-<style>body{{font-family:monospace;background:#080A0F;color:#F0EDE8;
-display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-.box{{background:#0D1018;border:1px solid #333;border-radius:16px;padding:32px;max-width:520px;}}
-h1{{color:#FF6B6B;}} code{{display:block;background:#131720;padding:10px;border-radius:6px;
-color:#E8C547;margin:8px 0;font-size:12px;}} p{{color:#6B7280;margin:8px 0;font-size:13px;}}
-a{{color:#4ECDC4;}}
-</style></head>
-<body><div class="box">
-<h1>❌ Instagram Auth Failed</h1>
-<p>{msg}</p>
-<p style="margin-top:16px"><a href="/instagram/auth">↩ Try again</a></p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html", status=400)
+    return page(
+        "Instagram Auth Failed",
+        f"""
+  <h1 class="pg-title pg-title--fail">Instagram auth failed</h1>
+  <span class="pg-label">Error</span>
+  <code class="pg-code">{msg}</code>
+  <a class="pg-btn pg-btn--ghost" href="/instagram/auth">Try again</a>""",
+        status=400,
+    )

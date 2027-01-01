@@ -194,3 +194,6 @@ config/services.json
 attached_assets/
 logs/
 test_secrets.py
+
+# Local UI verification tooling
+.impeccable/

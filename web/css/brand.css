@@ -1,0 +1,316 @@
+/* ============================================================
+   AKILI — Brand system (from the Paper brand kit)
+   Shared base for every AKILI web surface.
+   ============================================================ */
+
+:root {
+  /* Surfaces & ink */
+  --color-ink:            #0C0D10;
+  --color-panel:          #14161B;
+  --color-panel-raised:   #1B1E25;
+  --color-line-dark:      #262A33;
+  --color-bone:           #F4F1EA;
+  --color-paper:          #FBFAF7;
+  --color-line-light:     #E3DFD4;
+  --color-ink-body:       #21242B;
+  --color-slate:          #8A93A3;
+  --color-slate-deep:     #5B6470;
+
+  /* Signal accent */
+  --color-signal:         #E8A13D;
+  --color-signal-bright:  #F5B95F;
+  --color-signal-deep:    #B97A22;
+  --color-signal-ghost:   rgba(232, 161, 61, 0.10);
+
+  /* Status */
+  --color-ok:             #4FA97E;
+  --color-fail:           #D96A4E;
+  --color-info:           #6B9BD1;
+
+  /* Type */
+  --font-display:         "Space Grotesk", sans-serif;
+  --font-body:            "Inter", sans-serif;
+  --font-mono:            "IBM Plex Mono", monospace;
+
+  --text-label:           11px;
+  --text-small:           13px;
+  --text-body:            16px;
+  --text-h3:              22px;
+  --text-h2:              34px;
+  --text-h1:              56px;
+
+  --track-tight:          -0.02em;
+  --track-label:          0.12em;
+  --lead-display:         105%;
+  --lead-body:            150%;
+
+  --opacity-muted:        62%;
+
+  /* Space & radius */
+  --space-xs:             4px;
+  --space-sm:             8px;
+  --space-md:             16px;
+  --space-lg:             24px;
+  --space-xl:             40px;
+  --space-2xl:            64px;
+
+  --radius-sm:            3px;
+  --radius-md:            8px;
+  --radius-lg:            14px;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100%; }
+
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--lead-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+a { color: var(--color-signal); text-decoration: none; }
+a:hover { color: var(--color-signal-bright); text-decoration: underline; text-underline-offset: 3px; }
+
+code, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Shared utility page shell (OAuth, legal, status) ────── */
+.pg {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+.pg-box {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line-dark);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  max-width: 560px;
+  width: 100%;
+}
+
+.pg-box--wide { max-width: 680px; }
+.pg-box--center { text-align: center; }
+
+.pg-mark {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-lg);
+}
+.pg-box--center .pg-mark { margin-left: auto; margin-right: auto; }
+
+.pg-title {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-tight);
+  line-height: var(--lead-display);
+  color: var(--color-bone);
+  margin-bottom: var(--space-sm);
+}
+
+.pg-title--ok   { color: var(--color-ok); }
+.pg-title--fail { color: var(--color-fail); }
+
+.pg-sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-slate);
+  margin-bottom: var(--space-lg);
+}
+
+.pg-text { color: var(--color-slate); font-size: var(--text-small); }
+.pg-text + .pg-text { margin-top: var(--space-sm); }
+
+.pg-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-slate-deep);
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+.pg-code {
+  display: block;
+  background: var(--color-ink);
+  border: 1px solid var(--color-line-dark);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-signal);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  word-break: break-all;
+  text-align: left;
+}
+
+.pg-note {
+  background: var(--color-signal-ghost);
+  border: 1px solid rgba(232, 161, 61, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-top: var(--space-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-signal-bright);
+  text-align: left;
+}
+
+.pg-steps {
+  margin-top: var(--space-lg);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-slate);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.pg-steps b { color: var(--color-bone); font-weight: var(--weight-medium); }
+
+.pg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--color-signal);
+  color: var(--color-ink);
+  border: none;
+  padding: 13px 28px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  margin-top: var(--space-lg);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.pg-btn:hover {
+  background: var(--color-signal-bright);
+  color: var(--color-ink);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.pg-btn--ghost {
+  background: transparent;
+  color: var(--color-bone);
+  border: 1px solid var(--color-line-dark);
+}
+.pg-btn--ghost:hover {
+  background: var(--color-panel-raised);
+  border-color: var(--color-slate-deep);
+  color: var(--color-bone);
+}
+
+/* ── Info cards (OAuth results, account lists) ─────────── */
+.pg-card {
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-line-dark);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+  text-align: left;
+}
+.pg-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  color: var(--color-signal);
+  margin-bottom: 2px;
+}
+.pg-card-sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--color-slate-deep);
+  margin-bottom: var(--space-sm);
+}
+.pg-card .pg-code { margin-bottom: var(--space-xs); }
+.pg-card .pg-code:last-child { margin-bottom: 0; }
+
+/* ── Document pages (privacy, legal) ───────────────────── */
+.doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-lg);
+}
+.doc h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--track-tight);
+  border-bottom: 1px solid var(--color-line-dark);
+  padding-bottom: var(--space-lg);
+  margin-bottom: var(--space-xs);
+}
+.doc .doc-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-slate-deep);
+}
+.doc h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-medium);
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-sm);
+}
+.doc p, .doc li { color: var(--color-slate); }
+.doc ul { padding-left: var(--space-lg); }
+.doc li { margin-bottom: var(--space-xs); }
+
+/* ── Forms ─────────────────────────────────────────────── */
+.field { margin-bottom: var(--space-md); text-align: left; }
+.field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-slate-deep);
+  margin-bottom: var(--space-xs);
+}
+.field input,
+.field textarea {
+  width: 100%;
+  background: var(--color-ink);
+  border: 1px solid var(--color-line-dark);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  color: var(--color-bone);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--color-signal);
+  box-shadow: 0 0 0 3px var(--color-signal-ghost);
+}
+.field textarea { resize: vertical; min-height: 120px; }

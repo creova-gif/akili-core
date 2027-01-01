@@ -20,6 +20,7 @@ import urllib.parse
 import aiohttp
 from aiohttp import web
 from config.accounts import TIKTOK_ACCOUNT, EMAIL_ACCOUNTS, OWNER_NAME, ORG_NAME
+from integrations.webstyle import page, doc_page
 
 log = logging.getLogger("TIKTOK.OAuth")
 
@@ -63,9 +64,14 @@ async def handle_auth(request: web.Request) -> web.Response:
     cfg = _get_config()
 
     if not cfg["client_key"]:
-        return web.Response(
-            text="❌ TIKTOK_CLIENT_KEY not set in environment.",
-            status=500,
+        return page(
+            "TikTok Auth",
+            """
+  <h1 class="pg-title pg-title--fail">Not configured</h1>
+  <span class="pg-label">Missing</span>
+  <code class="pg-code">TIKTOK_CLIENT_KEY</code>
+  <p class="pg-text" style="margin-top:16px">Set it in your environment, then reload this page.</p>""",
+            status=500, center=True,
         )
 
     state = secrets.token_urlsafe(16)
@@ -91,39 +97,18 @@ async def handle_auth(request: web.Request) -> web.Response:
 
     log.info(f"[TikTok OAuth] Redirecting to TikTok auth — state: {state}")
 
-    html = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>AKILI — TikTok Auth</title>
-<style>
-  body {{ font-family: monospace; background: #0a0a0a; color: #e0e0e0;
-         display: flex; align-items: center; justify-content: center;
-         min-height: 100vh; margin: 0; }}
-  .box {{ background: #111; border: 1px solid #333; border-radius: 12px;
-          padding: 40px; max-width: 500px; text-align: center; }}
-  h1 {{ color: #fff; font-size: 1.4rem; }}
-  p  {{ color: #aaa; margin: 12px 0; }}
-  a  {{ display: inline-block; background: #000; color: #fff;
-         border: 1px solid #555; padding: 14px 32px; border-radius: 8px;
-         text-decoration: none; font-size: 1rem; margin-top: 20px; }}
-  a:hover {{ background: #1a1a1a; }}
-  code {{ color: #69b4ff; font-size: 0.85rem; }}
-</style>
-</head>
-<body>
-<div class="box">
-  <h1>👻 AKILI × TikTok</h1>
-  <p>Authorizing <code>{_tt_handle()}</code></p>
-  <p>You'll be redirected to TikTok to log in and grant permission.<br>
+    return page(
+        "TikTok Auth",
+        f"""
+  <h1 class="pg-title">AKILI × TikTok</h1>
+  <p class="pg-sub">authorizing <span class="mono">{_tt_handle()}</span></p>
+  <p class="pg-text">You'll be redirected to TikTok to log in and grant permission.<br>
      Once approved, tokens are sent directly to your Telegram.</p>
-  <p style="color:#555; font-size:0.8rem;">Redirect URI: <code>{cfg["redirect_uri"]}</code></p>
-  <a href="{url}">🎵 Authorize {_tt_handle()} on TikTok</a>
-</div>
-</body>
-</html>"""
-
-    return web.Response(text=html, content_type="text/html")
+  <span class="pg-label">Redirect URI</span>
+  <code class="pg-code">{cfg["redirect_uri"]}</code>
+  <a class="pg-btn" href="{url}">Authorize on TikTok</a>""",
+        center=True,
+    )
 
 
 async def handle_callback(request: web.Request) -> web.Response:
@@ -151,17 +136,14 @@ async def handle_callback(request: web.Request) -> web.Response:
                               "text": f"❌ TikTok OAuth error:\n{error}\n{desc}"},
                     )
             asyncio.create_task(_notify())
-        return web.Response(
-            text=f"❌ TikTok authorization failed: {error}\n{desc}",
-            status=400,
-        )
+        return _error_page(f"{error} — {desc}")
 
     code  = params.get("code")
     state = params.get("state")
 
     if not code:
         log.error(f"[TikTok OAuth] No code in callback — full params: {dict(params)}")
-        return web.Response(text="❌ No code returned by TikTok.", status=400)
+        return _error_page("No code returned by TikTok.")
 
     code_verifier = _state_store.pop(state, None)
     if not code_verifier:
@@ -230,98 +212,60 @@ async def handle_callback(request: web.Request) -> web.Response:
 
 
 def _success_page(access_token, open_id, refresh_token, expires_in) -> web.Response:
-    html = f"""<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>AKILI — TikTok Connected</title>
-<style>
-  body {{ font-family: monospace; background: #0a0a0a; color: #e0e0e0;
-         display: flex; align-items: center; justify-content: center;
-         min-height: 100vh; margin: 0; }}
-  .box {{ background: #111; border: 1px solid #2a2a2a; border-radius: 12px;
-          padding: 40px; max-width: 600px; }}
-  h1  {{ color: #4ade80; }}
-  .field {{ margin: 16px 0; }}
-  label {{ color: #888; font-size: 0.8rem; display: block; margin-bottom: 4px; }}
-  code  {{ display: block; background: #1a1a1a; padding: 10px 14px;
-           border-radius: 6px; color: #69b4ff; word-break: break-all;
-           font-size: 0.85rem; }}
-  .warn {{ color: #fbbf24; font-size: 0.85rem; margin-top: 24px; }}
-  .step {{ color: #aaa; margin: 8px 0; }}
-</style>
-</head>
-<body>
-<div class="box">
-  <h1>✅ {_tt_handle()} Authorized</h1>
-  <p style="color:#aaa">Tokens sent to your Telegram. Also shown below:</p>
-
-  <div class="field">
-    <label>TIKTOK_ACCESS_TOKEN</label>
-    <code>{access_token}</code>
-  </div>
-  <div class="field">
-    <label>TIKTOK_OPEN_ID</label>
-    <code>{open_id}</code>
-  </div>
-  <div class="field">
-    <label>TIKTOK_REFRESH_TOKEN</label>
-    <code>{refresh_token}</code>
-  </div>
-  <div class="field">
-    <label>Expires in</label>
-    <code>{expires_in // 3600} hours</code>
-  </div>
-
-  <p class="warn">⚠️ Add these to your secrets/env, then close this tab.</p>
-
-  <p style="color:#555; font-size:0.8rem; margin-top:24px;">Next steps:</p>
-  <p class="step">1. Add TIKTOK_ACCESS_TOKEN and TIKTOK_OPEN_ID to your environment</p>
-  <p class="step">2. Restart AKILI</p>
-  <p class="step">3. Send 'health check' on Telegram to verify</p>
-</div>
-</body>
-</html>"""
-    return web.Response(text=html, content_type="text/html")
+    return page(
+        "TikTok Connected",
+        f"""
+  <h1 class="pg-title pg-title--ok">{_tt_handle()} authorized</h1>
+  <p class="pg-sub">tokens sent to your Telegram — also shown below</p>
+  <span class="pg-label">TIKTOK_ACCESS_TOKEN</span>
+  <code class="pg-code">{access_token}</code>
+  <span class="pg-label">TIKTOK_OPEN_ID</span>
+  <code class="pg-code">{open_id}</code>
+  <span class="pg-label">TIKTOK_REFRESH_TOKEN</span>
+  <code class="pg-code">{refresh_token}</code>
+  <span class="pg-label">Expires in</span>
+  <code class="pg-code">{expires_in // 3600} hours</code>
+  <div class="pg-note">Add these to your secrets / .env, then close this tab.</div>
+  <div class="pg-steps">
+    <div><b>1.</b> Add TIKTOK_ACCESS_TOKEN and TIKTOK_OPEN_ID to your environment</div>
+    <div><b>2.</b> Restart AKILI</div>
+    <div><b>3.</b> Send 'health check' on Telegram to verify</div>
+  </div>""",
+        wide=True,
+    )
 
 
 def _error_page(message: str) -> web.Response:
-    html = f"""<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>AKILI — TikTok Error</title>
-<style>body{{font-family:monospace;background:#0a0a0a;color:#e0e0e0;
-display:flex;align-items:center;justify-content:center;min-height:100vh;}}
-.box{{background:#111;border:1px solid #333;border-radius:12px;padding:40px;max-width:500px;}}
-h1{{color:#f87171;}}code{{color:#fbbf24;}}</style></head>
-<body><div class="box">
-<h1>❌ TikTok Auth Failed</h1>
-<p>Error: <code>{message}</code></p>
-<p style="color:#888">Check that your redirect URI in the TikTok Developer Portal matches exactly:</p>
-<p style="color:#aaa">Try visiting <a href="/tiktok/auth" style="color:#69b4ff">/tiktok/auth</a> again.</p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html", status=400)
+    return page(
+        "TikTok Auth Failed",
+        f"""
+  <h1 class="pg-title pg-title--fail">TikTok auth failed</h1>
+  <span class="pg-label">Error</span>
+  <code class="pg-code">{message}</code>
+  <p class="pg-text" style="margin-top:16px">Check that your redirect URI in the
+     TikTok Developer Portal matches exactly.</p>
+  <a class="pg-btn pg-btn--ghost" href="/tiktok/auth">Try again</a>""",
+        status=400,
+    )
 
 
 async def handle_index(request: web.Request) -> web.Response:
-    """Root — shows AKILI status."""
-    cfg = _get_config()
-    html = f"""<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>AKILI</title>
-<style>body{{font-family:monospace;background:#0a0a0a;color:#e0e0e0;
-display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-.box{{background:#111;border:1px solid #222;border-radius:12px;padding:40px;max-width:420px;text-align:center;}}
-h1{{color:#fff;}} a{{color:#69b4ff;}} p{{color:#888;}}</style></head>
-<body><div class="box">
-<h1>⚡ AKILI</h1>
-<p>Personal AI Operating System</p>
-<p>Telegram bot active · agents running</p>
-<br>
-<p><a href="/tiktok/auth">🎵 Authorize TikTok {_tt_handle()}</a></p>
-  <p><a href="/gmail/auth?account=personal">📧 Authorize Gmail (personal)</a></p>
-  <p><a href="/gmail/auth?account=business">📧 Authorize Gmail (business)</a></p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html")
+    """/status — landing page for the web server."""
+    return page(
+        "Status",
+        f"""
+  <h1 class="pg-title">AKILI is online</h1>
+  <p class="pg-sub">personal AI operating system</p>
+  <div class="pg-steps">
+    <div><b>Dashboard</b> — <a href="/">Command Center</a></div>
+    <div><b>TikTok</b> — <a href="/tiktok/auth">authorize {_tt_handle()}</a></div>
+    <div><b>Gmail</b> — <a href="/gmail/auth?account=personal">personal</a> ·
+      <a href="/gmail/auth?account=business">business</a></div>
+    <div><b>Instagram</b> — <a href="/instagram/auth">authorize accounts</a></div>
+    <div><b>Privacy</b> — <a href="/privacy">policy</a></div>
+  </div>""",
+        center=False,
+    )
 
 
 async def handle_tiktok_verification(request: web.Request) -> web.Response:
@@ -338,26 +282,9 @@ async def handle_tiktok_verification(request: web.Request) -> web.Response:
 
 async def handle_privacy(request: web.Request) -> web.Response:
     """Privacy Policy page — required by Meta, TikTok, and other platform app reviews."""
-    html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Privacy Policy — AKILI</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-         background: #0a0a0a; color: #d0d0d0; max-width: 780px;
-         margin: 0 auto; padding: 48px 24px; line-height: 1.8; }
-  h1   { color: #fff; font-size: 2rem; border-bottom: 1px solid #222; padding-bottom: 16px; }
-  h2   { color: #e0e0e0; font-size: 1.2rem; margin-top: 36px; }
-  p    { color: #aaa; }
-  a    { color: #69b4ff; }
-  .last-updated { color: #555; font-size: 0.85rem; }
-</style>
-</head>
-<body>
+    inner = """
 <h1>Privacy Policy</h1>
-<p class="last-updated">Last updated: April 4, 2026</p>
+<p class="doc-meta">Last updated: April 4, 2026</p>
 
 <p>This Privacy Policy applies to AKILI, a personal AI operating system.
 AKILI is a private, single-user automation system — it is not a public application
@@ -399,11 +326,9 @@ platform's own terms of service and privacy policies.</p>
 
 <h2>6. Contact</h2>
 <p>For any privacy-related questions, contact the system operator:<br>
-<a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a></p>
-</body>
-</html>"""
-    return web.Response(text=html.replace("@@CONTACT_EMAIL@@", _contact_email()),
-                        content_type="text/html")
+<a href="mailto:@@CONTACT_EMAIL@@">@@CONTACT_EMAIL@@</a></p>"""
+    return doc_page("Privacy Policy",
+                    inner.replace("@@CONTACT_EMAIL@@", _contact_email()))
 
 
 def create_web_app() -> web.Application:
@@ -430,10 +355,14 @@ def create_web_app() -> web.Application:
     app.router.add_get("/instagram/deletion-status",  handle_deletion_status)
     app.router.add_get("/privacy",                    handle_privacy)
     app.router.add_get("/privacy/",                   handle_privacy)
+    # Static frontend (Command Center + shared brand assets)
+    _web_root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web")
+    app.router.add_static("/web/", _web_root, show_index=False)
     # Phase 3 — Dashboard command API
     app.router.add_get("/api/v3",              handle_api_root)
     app.router.add_get("/health",              handle_api_health)
     app.router.add_post("/command",            handle_api_command)
+    app.router.add_post("/api/command",        handle_api_command)
     app.router.add_get("/status/platforms",    handle_api_platforms)
     app.router.add_get("/feed",                handle_api_feed)
     return app

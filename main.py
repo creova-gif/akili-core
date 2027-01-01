@@ -782,32 +782,31 @@ async def handle_music_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 # ── Entry Point ───────────────────────────────────────────────
 from aiohttp import web as aio_web
+from integrations.webstyle import page
 
 async def consulting_handler(request):
-    html = f'''<!DOCTYPE html><html><head><title>{ORG_NAME} — Consulting</title>
-<style>
-body { font-family: system-ui, sans-serif; background: #fafafa; padding: 2rem; color: #333; }
-.container { max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-input, textarea { width: 100%; margin-bottom: 1rem; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-button { background: #800000; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-</style></head>
-<body><div class="container">
-<h2>Consulting Inquiry</h2>
-<form action="/consulting/submit" method="POST">
-<label>Name</label><input type="text" name="name" required />
-<label>Email</label><input type="email" name="email" required />
-<label>Project Details</label><textarea name="details" rows="5" required></textarea>
-<button type="submit">Submit Request</button>
-</form>
-</div></body></html>'''
-    return aio_web.Response(text=html, content_type="text/html")
+    return page(
+        "Consulting",
+        f"""
+  <h1 class="pg-title">Consulting inquiry</h1>
+  <p class="pg-sub">{ORG_NAME}</p>
+  <form action="/consulting/submit" method="POST">
+    <div class="field"><label for="c-name">Name</label>
+      <input id="c-name" type="text" name="name" required/></div>
+    <div class="field"><label for="c-email">Email</label>
+      <input id="c-email" type="email" name="email" required/></div>
+    <div class="field"><label for="c-details">Project details</label>
+      <textarea id="c-details" name="details" required></textarea></div>
+    <button class="pg-btn" type="submit">Submit request</button>
+  </form>""",
+    )
 
 async def consulting_submit_handler(request):
     data = await request.post()
     name = data.get("name", "Unknown")
     email = data.get("email", "Unknown")
     details = data.get("details", "")
-    
+
     if akili and hasattr(akili, 'bot') and AKILI_OWNER_CHAT_ID:
         try:
             msg = f"🔔 <b>NEW CONSULTING LEAD</b>\n━━━━━━━━━━━━━━━━━━━━\n<b>Name:</b> {name}\n<b>Email:</b> {email}\n<b>Details:</b>\n{details}"
@@ -815,17 +814,28 @@ async def consulting_submit_handler(request):
         except Exception as e:
             log.error(f"Failed to alert owner: {e}")
 
-    return aio_web.Response(text="<h2>Request Submitted. We'll be in touch!</h2>", content_type="text/html")
+    return page(
+        "Request Received",
+        """
+  <h1 class="pg-title pg-title--ok">Request submitted</h1>
+  <p class="pg-sub">we'll be in touch</p>
+  <a class="pg-btn pg-btn--ghost" href="/consulting">Back</a>""",
+        center=True,
+    )
 
 async def sandbox_handler(request):
-    html = '''<!DOCTYPE html><html><head><title>Design Sandbox</title>
-<style>body{font-family:sans-serif;margin:20px;}</style></head>
-<body><h2>Claude HTML Sandbox</h2>
-<textarea id="code" style="width:100%; height:200px; font-family:monospace;"></textarea>
-<br><br><button onclick="document.getElementById('preview').srcdoc = document.getElementById('code').value;">Preview</button>
-<hr><iframe id="preview" style="width:100%; height:500px; border:1px solid #ccc; background:white;"></iframe>
-</body></html>'''
-    return aio_web.Response(text=html, content_type="text/html")
+    return page(
+        "Design Sandbox",
+        """
+  <h1 class="pg-title">HTML sandbox</h1>
+  <p class="pg-sub">paste markup — preview instantly</p>
+  <div class="field"><label for="code">HTML</label>
+    <textarea id="code" class="mono" style="min-height:180px"></textarea></div>
+  <button class="pg-btn" onclick="document.getElementById('preview').srcdoc=document.getElementById('code').value;">Preview</button>
+  <span class="pg-label">Output</span>
+  <iframe id="preview" style="width:100%;height:420px;border:1px solid var(--color-line-dark);border-radius:var(--radius-md);background:var(--color-paper);"></iframe>""",
+        wide=True,
+    )
 
 async def _run_web_server():
     """Runs the aiohttp web server (OAuth + status page) on port 8080."""

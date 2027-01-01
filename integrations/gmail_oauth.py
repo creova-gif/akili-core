@@ -15,6 +15,7 @@ import logging
 import aiofiles
 import aiohttp
 from aiohttp import web
+from integrations.webstyle import page
 
 log = logging.getLogger("REACH.GmailOAuth")
 
@@ -57,10 +58,16 @@ async def handle_gmail_auth(request: web.Request) -> web.Response:
     creds = await _load_creds(account)
 
     if not creds:
-        return web.Response(
-            text=f"❌ Credentials file not found for '{account}' account.\n"
-                 f"Expected: {CREDENTIALS.get(account)}",
-            status=404,
+        return page(
+            "Gmail Auth",
+            f"""
+  <h1 class="pg-title pg-title--fail">Credentials missing</h1>
+  <p class="pg-sub">account: {account}</p>
+  <span class="pg-label">Expected file</span>
+  <code class="pg-code">{CREDENTIALS.get(account)}</code>
+  <p class="pg-text" style="margin-top:16px">Download OAuth client credentials from
+     Google Cloud Console and save the file at that path.</p>""",
+            status=404, center=True,
         )
 
     import urllib.parse, secrets
@@ -181,58 +188,38 @@ async def handle_gmail_callback(request: web.Request) -> web.Response:
 
 def _success_page(account: str, email: str, token_path: str) -> web.Response:
     secret_key = f"GMAIL_{account.upper()}_ADDRESS"
-    html = f"""<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>AKILI — Gmail Connected</title>
-<style>
-  body {{ font-family: monospace; background: #0a0a0a; color: #e0e0e0;
-         display:flex; align-items:center; justify-content:center;
-         min-height:100vh; margin:0; }}
-  .box {{ background:#111; border:1px solid #2a2a2a; border-radius:12px;
-          padding:40px; max-width:560px; }}
-  h1 {{ color:#4ade80; }} p {{ color:#aaa; }}
-  code {{ display:block; background:#1a1a1a; padding:10px 14px;
-          border-radius:6px; color:#69b4ff; margin:6px 0; font-size:0.85rem; }}
-  .step {{ color:#ccc; margin:8px 0; }} .warn {{ color:#fbbf24; }}
-</style></head>
-<body><div class="box">
-  <h1>✅ Gmail {account.capitalize()} Connected</h1>
-  <p>Authorized account: <strong>{email}</strong></p>
-  <p>Token saved to: <code>{token_path}</code></p>
-  <p>Details sent to your Telegram.</p>
-  <br>
-  <p class="warn">⚠️ One more step — add this to your environment:</p>
-  <p>Key: <code>{secret_key}</code></p>
-  <p>Value: <code>{email}</code></p>
-  <br>
-  <p class="step">1. Open your .env file or secrets store</p>
-  <p class="step">2. Add {secret_key} = {email}</p>
-  <p class="step">3. Restart AKILI</p>
-  <p class="step">4. Gmail read/send is now live for AKILI</p>
-  <br>
-  <p>Connect business email:
-     <a href="/gmail/auth?account=business" style="color:#69b4ff">
-     /gmail/auth?account=business</a></p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html")
+    return page(
+        "Gmail Connected",
+        f"""
+  <h1 class="pg-title pg-title--ok">Gmail {account} connected</h1>
+  <p class="pg-sub">authorized as {email}</p>
+  <span class="pg-label">Token saved to</span>
+  <code class="pg-code">{token_path}</code>
+  <div class="pg-note">One more step — add this to your environment, then restart AKILI.</div>
+  <span class="pg-label">{secret_key}</span>
+  <code class="pg-code">{email}</code>
+  <div class="pg-steps">
+    <div><b>1.</b> Open your .env file or secrets store</div>
+    <div><b>2.</b> Set {secret_key} = {email}</div>
+    <div><b>3.</b> Restart AKILI — Gmail read/send goes live</div>
+  </div>
+  <p class="pg-text" style="margin-top:20px">Other inbox:
+     <a href="/gmail/auth?account={'personal' if account == 'business' else 'business'}">
+     /gmail/auth?account={'personal' if account == 'business' else 'business'}</a></p>""",
+        wide=True,
+    )
 
 
 def _error_page(message: str, account: str) -> web.Response:
-    html = f"""<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>AKILI — Gmail Error</title>
-<style>body{{font-family:monospace;background:#0a0a0a;color:#e0e0e0;
-display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}}
-.box{{background:#111;border:1px solid #333;border-radius:12px;padding:40px;max-width:500px;}}
-h1{{color:#f87171;}} code{{color:#fbbf24;background:#1a1a1a;padding:8px;border-radius:4px;display:block;}}
-p{{color:#aaa;}}</style></head>
-<body><div class="box">
-<h1>❌ Gmail Auth Failed</h1>
-<p>Error: <code>{message}</code></p>
-<p>If you see a <strong>redirect_uri_mismatch</strong> error, add this to your
-   Google Cloud OAuth client's authorized redirect URIs:</p>
-<code>{_redirect_uri()}</code>
-<p style="margin-top:20px">
-  <a href="/gmail/auth?account={account}" style="color:#69b4ff">↩ Try again</a></p>
-</div></body></html>"""
-    return web.Response(text=html, content_type="text/html", status=400)
+    return page(
+        "Gmail Auth Failed",
+        f"""
+  <h1 class="pg-title pg-title--fail">Gmail auth failed</h1>
+  <span class="pg-label">Error</span>
+  <code class="pg-code">{message}</code>
+  <p class="pg-text" style="margin-top:16px">On <b>redirect_uri_mismatch</b>, add this
+     to your Google Cloud OAuth client's authorized redirect URIs:</p>
+  <code class="pg-code" style="margin-top:8px">{_redirect_uri()}</code>
+  <a class="pg-btn pg-btn--ghost" href="/gmail/auth?account={account}">Try again</a>""",
+        status=400,
+    )
