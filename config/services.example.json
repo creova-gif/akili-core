@@ -1,0 +1,27 @@
+{
+  "_readme": "Copy this file to config/services.json and describe the services YOUR agents should represent when they create content, reply to messages, or research leads. services.json is git-ignored. Delete services you don't offer.",
+
+  "catalog": {
+    "example_service": {
+      "name": "Example Service",
+      "description": "What the service includes",
+      "target": "Who it's for",
+      "price_hint": "How it's priced (agents never quote this — it's context only)",
+      "agent": "PULSE + REACH",
+      "embed_how": "How agents should weave this in naturally",
+      "proof": "What demonstrates the service",
+      "cta": "your-site.example.com/service"
+    }
+  },
+
+  "categories": {
+    "Example Category": ["example_service"]
+  },
+
+  "injection_prompts": {
+    "PULSE": "When creating content, naturally reference your services where relevant. Never make it feel like an ad — 1 CTA per post maximum.",
+    "REACH": "When replying to business inquiries, qualify the lead and route them to the right service. Never quote prices — suggest a quick call to scope it out.",
+    "INTEL": "When researching leads, tag each one with which service fits them best.",
+    "AMPLIFY": "Every milestone and campaign is proof of your services. Mention availability when reporting wins."
+  }
+}

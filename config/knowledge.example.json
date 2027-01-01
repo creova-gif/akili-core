@@ -1,0 +1,13 @@
+{
+  "_readme": "Copy this file to config/knowledge.json and replace each section with knowledge about YOUR identity, organization, market, and communication style. knowledge.json is git-ignored. These texts are injected into agent system prompts — write them as reference material, not instructions.",
+
+  "OWNER_IDENTITY": "ABOUT THE OWNER:\n- Who you are, what you do, where you're based\n- Roles and projects that define you\n\nVOICE FINGERPRINT:\n- How you open messages\n- Words you use and words you never use\n- How you sign off\n- Metaphors and references that are natural to you",
+
+  "ORG_ECOSYSTEM": "ORGANIZATION — Complete Map:\n\nSTRUCTURE:\n- Parent entity, sub-brands, studios, labels\n\nACTIVE PRODUCTS/PROJECTS:\n- Name: what it does, market, status\n\nTECH STACK:\n- Frontend / backend / database / hosting / payments / AI / comms",
+
+  "MARKET_INTEL": "MARKET KNOWLEDGE:\n- Key players, regulations, and competitors in your markets\n- Platform and industry facts you rely on\n\nCOMPETITIVE LANDSCAPE:\n- Your product vs. each competitor — the differentiator",
+
+  "COMMUNICATION_PLAYBOOK": "COMMUNICATION PLAYBOOK:\n\nMESSAGE CLASSIFICATION RULES:\n- Score 9-10 (VIP): what counts as critical for you\n- Score 7-8 (High): partnership and press\n- Score 5-6 (Medium): inquiries, collabs, leads\n- Score 1-2 (Ignore): spam, cold sales\n\nREPLY TEMPLATES BY TYPE:\n- Fan / Business / Investor / Press / Collab / Decline — write them in your voice\n\nFOLLOW-UP RULES:\n- When to follow up per contact type",
+
+  "CONTENT_CATALOG": "CONTENT CATALOG & STRATEGY:\n- What you publish, where, and how it's distributed\n- Positioning and targets\n- Platform-specific tactics that work for you"
+}

@@ -1,0 +1,145 @@
+{
+  "_readme": "Copy this file to config/accounts.json and fill in your own accounts. accounts.json is git-ignored. Any field ending in _env is read from that environment variable; literal values also work.",
+
+  "owner_name": "Your Name",
+  "org_name": "Your Organization",
+  "location": "Your City",
+
+  "instagram": {
+    "primary": {
+      "handle": "@your_handle",
+      "purpose": "Primary brand account",
+      "role": "primary",
+      "ig_user_id_env": "IG_USER_ID_PRIMARY",
+      "page_id_env": "IG_PAGE_ID_PRIMARY",
+      "token_env": "IG_TOKEN_PRIMARY"
+    },
+    "personal": {
+      "handle": "@your_personal_handle",
+      "purpose": "Personal brand",
+      "role": "personal",
+      "ig_user_id_env": "IG_USER_ID_PERSONAL",
+      "page_id_env": "IG_PAGE_ID_PERSONAL",
+      "token_env": "IG_TOKEN_PERSONAL"
+    }
+  },
+
+  "linkedin": {
+    "personal": {
+      "label": "Personal profile",
+      "type": "personal",
+      "urn_env": "LINKEDIN_PERSON_URN",
+      "token_env": "LINKEDIN_ACCESS_TOKEN"
+    },
+    "company": {
+      "label": "Company page",
+      "type": "company",
+      "urn_env": "LINKEDIN_COMPANY_URN",
+      "token_env": "LINKEDIN_ACCESS_TOKEN"
+    }
+  },
+
+  "twitter": {
+    "handle": "@your_handle",
+    "label": "X / Twitter account",
+    "api_key_env": "TWITTER_API_KEY",
+    "api_secret_env": "TWITTER_API_SECRET",
+    "access_token_env": "TWITTER_ACCESS_TOKEN",
+    "access_token_secret_env": "TWITTER_ACCESS_TOKEN_SECRET",
+    "bearer_token_env": "TWITTER_BEARER_TOKEN"
+  },
+
+  "snapchat": {
+    "handle": "your_handle",
+    "label": "Snapchat account",
+    "goal": "Grow the account",
+    "client_id_env": "SNAPCHAT_CLIENT_ID",
+    "client_secret_env": "SNAPCHAT_CLIENT_SECRET",
+    "access_token_env": "SNAPCHAT_ACCESS_TOKEN"
+  },
+
+  "facebook": {
+    "personal": {
+      "label": "Personal page",
+      "type": "personal",
+      "page_id_env": "FB_PAGE_ID_PERSONAL",
+      "token_env": "FB_TOKEN_PERSONAL"
+    },
+    "business": {
+      "label": "Business page",
+      "type": "business",
+      "page_id_env": "FB_PAGE_ID_BUSINESS",
+      "token_env": "FB_TOKEN_BUSINESS"
+    }
+  },
+
+  "tiktok": {
+    "handle": "@your_handle",
+    "label": "TikTok account",
+    "client_key_env": "TIKTOK_CLIENT_KEY",
+    "client_secret_env": "TIKTOK_CLIENT_SECRET",
+    "access_token_env": "TIKTOK_ACCESS_TOKEN",
+    "open_id_env": "TIKTOK_OPEN_ID"
+  },
+
+  "email": {
+    "personal": {
+      "label": "Personal Gmail",
+      "address_env": "GMAIL_PERSONAL_ADDRESS",
+      "credentials_path": "config/gmail_personal_credentials.json",
+      "token_path": "config/gmail_personal_token.json"
+    },
+    "business": {
+      "label": "Business email",
+      "address_env": "GMAIL_BUSINESS_ADDRESS",
+      "credentials_path": "config/gmail_business_credentials.json",
+      "token_path": "config/gmail_business_token.json"
+    }
+  },
+
+  "github": {
+    "org": "your-github-org",
+    "token_env": "GITHUB_TOKEN",
+    "repos": ["your-repo-1", "your-repo-2"]
+  },
+
+  "music": {
+    "artist_name": "Artist Name",
+    "label": "Your Label",
+    "studio": "Your Studio",
+    "distributor": "Your Distributor",
+    "platforms": ["Spotify", "Apple Music", "TikTok", "YouTube Music", "Amazon Music"],
+    "primary_promo_handles": ["@your_handle"],
+    "markets": ["North America", "Europe"]
+  },
+
+  "website": "https://your-site.example.com",
+
+  "cross_promo_tags": ["@your_handle", "your-site.example.com"],
+
+  "posting_schedule": {
+    "instagram": ["9:00", "12:00", "15:00", "18:00", "21:00"],
+    "twitter": ["8:00", "10:00", "13:00", "16:00", "19:00", "22:00"],
+    "linkedin": ["8:00", "12:00", "17:00"],
+    "tiktok": ["7:00", "11:00", "14:00", "17:00", "20:00", "23:00"],
+    "snapchat": ["10:00", "14:00", "18:00", "21:00"],
+    "facebook": ["9:00", "13:00", "18:00"]
+  },
+
+  "weekly_themes": {
+    "monday":    {"name": "Music Monday",     "focus": "new releases, studio sessions"},
+    "tuesday":   {"name": "Tech Tuesday",     "focus": "products, builds, tech insights"},
+    "wednesday": {"name": "Wisdom Wednesday", "focus": "lessons, tips, insights"},
+    "thursday":  {"name": "Throwback",        "focus": "journey, milestones"},
+    "friday":    {"name": "Fresh Friday",     "focus": "new drops, announcements"},
+    "saturday":  {"name": "Studio Saturday",  "focus": "process, behind the scenes"},
+    "sunday":    {"name": "Founder Sunday",   "focus": "personal brand, vision, reflection"}
+  },
+
+  "content_mix": {
+    "music": 0.30,
+    "tech": 0.30,
+    "personal": 0.20,
+    "education": 0.20
+  }
+}

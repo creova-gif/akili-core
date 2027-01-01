@@ -1,0 +1,17 @@
+[project]
+name = "akili-ai"
+version = "0.1.0"
+description = "AKILI — personal multi-agent AI automation system (Telegram bot + Claude-powered agents)"
+authors = ["Akili Core contributors"]
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40.0",
+    "python-telegram-bot>=21.0",
+    "aiohttp>=3.9.0",
+    "schedule>=1.2.0",
+    "python-dotenv>=1.0.0",
+    "aiofiles>=23.2.0",
+    "psutil>=5.9.0",
+    "beautifulsoup4>=4.12.0",
+]

@@ -1,0 +1,63 @@
+/* AKILI — Brand tokens (exported from the Paper brand kit) */
+:root {
+  /* Surfaces & ink */
+  --color-ink:            #0C0D10;
+  --color-panel:          #14161B;
+  --color-panel-raised:   #1B1E25;
+  --color-line-dark:      #262A33;
+  --color-bone:           #F4F1EA;
+  --color-paper:          #FBFAF7;
+  --color-line-light:     #E3DFD4;
+  --color-ink-body:       #21242B;
+  --color-slate:          #8A93A3;
+  --color-slate-deep:     #5B6470;
+
+  /* Signal accent */
+  --color-signal:         #E8A13D;
+  --color-signal-bright:  #F5B95F;
+  --color-signal-deep:    #B97A22;
+  --color-signal-ghost:   #F7EBD4;
+
+  /* Status */
+  --color-ok:             #4FA97E;
+  --color-fail:           #D96A4E;
+  --color-info:           #6B9BD1;
+
+  /* Type */
+  --font-display:         "Space Grotesk", sans-serif;
+  --font-body:            "Inter", sans-serif;
+  --font-mono:            "IBM Plex Mono", monospace;
+
+  --text-label:           11px;
+  --text-small:           13px;
+  --text-body:            16px;
+  --text-h3:              22px;
+  --text-h2:              34px;
+  --text-h1:              56px;
+  --text-display:         96px;
+
+  --weight-regular:       400;
+  --weight-medium:        500;
+  --weight-semibold:      600;
+  --weight-bold:          700;
+
+  --track-tight:          -0.02em;
+  --track-label:          0.12em;
+  --lead-display:         105%;
+  --lead-body:            150%;
+
+  --opacity-muted:        62%;
+
+  /* Space & radius */
+  --space-xs:             4px;
+  --space-sm:             8px;
+  --space-md:             16px;
+  --space-lg:             24px;
+  --space-xl:             40px;
+  --space-2xl:            64px;
+  --space-3xl:            96px;
+
+  --radius-sm:            3px;
+  --radius-md:            8px;
+  --radius-lg:            14px;
+}
